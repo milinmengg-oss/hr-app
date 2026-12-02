@@ -255,6 +255,10 @@ details.tech pre{background:#0f1115;border:1px solid var(--line);border-radius:8
   .navbtn.hidden{display:none;}
   .navbtn i{display:inline;font-size:17px;margin:0;}
   .navbtn .bdg{position:static;margin-left:2px;}
+.app{padding-top:58px;}
+.navbtn{flex:1 1 0;min-width:0;flex-direction:column;gap:1px;font-size:10.5px;padding:5px 1px 4px;min-height:48px;white-space:nowrap;overflow:hidden;}
+.navbtn i{font-size:19px;line-height:1.1;}
+.navbtn .bdg{position:absolute;top:2px;right:calc(50% - 24px);margin:0;min-width:17px;height:17px;line-height:17px;font-size:10px;padding:0 4px;}
   section{padding-bottom:28px;}
   .conv{padding-bottom:28px;}
   .chipstrip{display:block;overflow:visible;padding:8px var(--g);}
@@ -385,15 +389,16 @@ details.tech pre{background:#0f1115;border:1px solid var(--line);border-radius:8
 
   <!-- ═══ แท็บ 3: ตั้งค่า ═══ -->
   <section id="p3" class="hidden">
-    <!-- 📦 cs14 · งานรอบ 103: อัปไฟล์ขนส่งประจำวัน (เห็นเฉพาะรหัสเจ้าของ · GET /ctl/shipfile ไม่ผ่าน = ซ่อน) -->
+    <!-- 📦 cs14 · งานรอบ 103: อัปไฟล์ขนส่งประจำวัน (เห็นเฉพาะรหัสเจ้าของ · GET /ctl/shipfile ไม่ผ่าน = ซ่อน) · 💵 cs21 (รอบ 225): + ไฟล์ COD แยก (worker k2251) · รหัสแอดมินเห็นเมื่อเม้งเปิดสวิตช์ -->
     <div class="set hidden" id="orbox"><h4>💰 เงิน OpenRouter คงเหลือ <span class="pill" id="orpill">—</span></h4></div>
     <div class="set hidden" id="sfbox">
-      <h4>📦 อัปไฟล์ขนส่งประจำวัน <span class="pill" id="sfpill">—</span></h4>
-      <p>ไฟล์ที่ขนส่งส่งมาทุกวัน (เช่น ZERO_10-11-69.xlsx) · เอวาใช้เลขพัสดุในไฟล์แทนเลขเดิม เมื่อขนส่งเปลี่ยนเลขใหม่ (เฉพาะออเดอร์ที่ ชื่อผู้รับ + เบอร์ 4 ตัวท้าย + ไปรษณีย์ ตรงแถวเดียว) · อ่านไฟล์ในเครื่องนี้ ส่งขึ้นแค่ 4 ช่องนี้ · ระบบเก็บ 21 วัน</p>
+      <h4>📦 อัปไฟล์ขนส่งประจำวัน (ปกติ + COD) <span class="pill" id="sfpill">—</span></h4>
+      <p>ไฟล์ที่ขนส่งส่งมาทุกวัน 2 แบบ: ไฟล์ปกติ (เช่น ZERO_10-11-69.xlsx) และ <b>ไฟล์ COD</b> (เช่น Zero_COD_22-11-69.xlsx) · อัปทีละไฟล์ ระบบรู้เองว่าเป็นไฟล์ COD (ดูจากหัวคอลัมน์ COD_Amount หรือคำว่า COD ในชื่อไฟล์) และเก็บแยก ไม่ทับไฟล์ปกติของวันเดียวกัน · เอวาใช้เลขพัสดุในไฟล์ตอบลูกค้า (เฉพาะที่ ชื่อผู้รับ + เบอร์ 4 ตัวท้าย + ไปรษณีย์ ตรงแถวเดียว) · อ่านไฟล์ในเครื่องนี้ ส่งขึ้นแค่ 4 ช่องนี้ (ยอด COD / เลขบัญชี ไม่ส่งขึ้น) · ระบบเก็บ 21 วัน</p>
       <div class="sfdrop" id="sfdrop" ondragover="event.preventDefault();this.classList.add('on')" ondragleave="this.classList.remove('on')" ondrop="sfDrop(event)">ลากไฟล์ .xlsx / .csv มาวางที่นี่ หรือ <label class="sfpick">📂 กดเลือกไฟล์<input type="file" id="sffile" accept=".xlsx,.csv" style="display:none" onchange="sfPick(this.files&&this.files[0]);this.value=''"></label></div>
       <div id="sfsum" class="hidden" style="margin-top:10px;">
         <div class="mut">ไฟล์: <b id="sffname"></b></div>
         <div class="acts" style="justify-content:flex-start;align-items:center;gap:10px;margin:6px 0;"><label class="mut" for="sfday">ไฟล์ของวันที่ (แก้ได้)</label><input type="date" id="sfday" style="width:170px;"></div>
+        <div class="acts" style="justify-content:flex-start;align-items:center;gap:10px;margin:6px 0;"><label class="mut" for="sfkind">ชนิดไฟล์ (แก้ได้)</label><select id="sfkind" style="width:170px;" onchange="sf21Kind()"><option value="">📦 ไฟล์ปกติ</option><option value="cod">💵 ไฟล์ COD</option></select><span class="mut" id="sfkwhy"></span></div>
         <div id="sfcount" style="font-size:13.5px;"></div>
         <div class="acts"><button onclick="$('sfsum').classList.add('hidden');SF103.rows=null;">ยกเลิก</button><div class="sp"></div><button class="p big" id="sfsend" onclick="sfSend()">✅ ยืนยันอัป</button></div>
       </div>
@@ -1425,6 +1430,10 @@ async function orbal198(){ try{ const r=await fetch(W+'/ctl/orbal?key='+enc(KEY)
    อ่านไฟล์ในเบราว์เซอร์ (ตัวอ่าน xlsx ขั้นต่ำในหน้า: unzip + sharedStrings + sheet1 · ไม่โหลด CDN · .csv ก็ได้) → ส่งขึ้นแค่ [{c,n,t4,z}] = เลขพัสดุ/ชื่อผู้รับ/เบอร์ 4 ตัวท้าย/ไปรษณีย์ (ไม่ส่งไฟล์ดิบ)
    ⚠️ ห้ามใช้ fetchJ: 403 = รหัสนี้ไม่ใช่เจ้าของ → แค่ซ่อนกล่อง ห้าม logout · โค้ดตัวอ่าน = tools/r103/xlsx103.mjs (เทสกับไฟล์จริงในเครื่อง) */
 let SF103={rows:null,bad:0,badAt:[],total:0,name:'',busy:false};
+/* 💵 cs21 · รอบ 225 (เม้ง 1 ธ.ค. 14:35 "ขนส่งส่งไฟล์ COD แยกจากไฟล์พัสดุธรรมดา" · worker k2251): ไฟล์ COD อัปที่กล่องเดิม → PUT /ctl/shipfile?day=&kind=cod (เก็บแยก ไม่ทับไฟล์ปกติวันเดียวกัน)
+   ชนิดไฟล์ = หัวคอลัมน์ COD_Amount หรือคำว่า COD ในชื่อไฟล์ (⛔ ไม่ดูจากรูปเลขพัสดุ/เบอร์ปิด: ไฟล์ปกติบางวันก็เป็นเลขตัวอักษร+ตัวเลข และเบอร์ ******1234) · ผู้ใช้แก้ชนิดได้ก่อนยืนยัน
+   คอลัมน์: หัวตารางก่อน แล้วตรวจกับข้อมูลจริง (แบบ ข หัวเลื่อนซ้าย 1 ช่อง = ข้อมูลมีลำดับนำหน้า) · ส่งขึ้นแค่ {c,n,t4,z} (ยอด COD / เลขบัญชี ไม่ส่ง) · worker เก่า (GET ไม่มี cod) = ไม่ให้อัปไฟล์ COD (กันทับไฟล์ปกติ) */
+let SF21_CODOK=false;
 /* 📦 cs19 (23 พ.ย.) · ไฟล์ขนส่ง 17 พ.ย. = 62 MB (sheet1.xml คลายแล้ว 525 MB · ทุกแถวมีเซลล์ว่างที่มีรูปแบบยาวถึงคอลัมน์ XDT · ข้อมูลจริงแค่ A–G 2,079 แถว) → เดิมติดเพดาน 15 MB อัปไม่ได้เลย
    ตัวอ่านแบบสตรีม: อ่าน zip จากไฟล์ทีละช่วง (Blob.slice · ไม่โหลดทั้งไฟล์) → คลายทีละก้อน (DecompressionStream) → สแกน XML ทีละแถว เก็บแค่คอลัมน์ A–J แล้วกระโดดไป </row> (ไม่สร้างออบเจกต์ให้เซลล์ที่เหลือ) · หยุดที่ </sheetData>
    เพดานใหม่ 200 MB · ปฏิเสธ/อ่านไม่ได้ = แสดง ชื่อไฟล์ + ขนาด MB + ชนิด + จำนวนไฟล์ที่ลากมา · PUT วันเดิม = worker k1061 เขียนทับ → ห้ามแบ่งส่ง (เกิน 8,000 แถว / 1.9 MB = แจ้งตัวเลข) */
@@ -1500,13 +1509,30 @@ function sf103Csv(t){ const rows=[]; let r=[], f='', q=false; t=String(t).replac
     else if(ch==='"') q=true; else if(ch===','||ch==='\t'){ r.push(f); f=''; } else if(ch==='\n'||ch==='\r'){ if(ch==='\r'&&t[i+1]==='\n') i++; r.push(f); rows.push(r); r=[]; f=''; } else f+=ch; }
   if(f!==''||r.length){ r.push(f); rows.push(r); } return rows; }
 function sf103Num(v){ let s=String(v==null?'':v).trim(); if(/^\d+(\.\d+)?e\+?\d+$/i.test(s)){ const x=Number(s); if(isFinite(x)) s=BigInt(Math.round(x)).toString(); } else if(/^\d+\.0+$/.test(s)) s=s.replace(/\.0+$/,''); return s; }
-/* แถว → {c,n,t4,z} · หัวคอลัมน์ Consignment_no / Recipient_name / Recipient_telephone (******6008 · 089XXX6008; · ตัวเลข 8.1E8) / Recipient_zipcode (10110.0) · แถวรวมท้าย/แถวว่าง = ข้าม */
+/* แถว → {c,n,t4,z} · หัวคอลัมน์ Consignment_no / Recipient_name / Recipient_telephone (******6008 · 089XXX6008; · ตัวเลข 8.1E8) / Recipient_zipcode (10110.0) · แถวรวมท้าย/แถวว่าง = ข้าม
+   💵 cs21: จับคอลัมน์จากหัวตาราง แล้วตรวจกับข้อมูล 60 แถวแรก (เลขพัสดุ/ชื่อ/เบอร์/ไปรษณีย์) · หัวเลื่อน (ไฟล์ COD แบบ ข ไม่มีหัว No. แต่ข้อมูลมีลำดับนำหน้า) = ลองเลื่อน +1/−1 · ยังไม่ผ่าน = หาทีละช่องจากรูปข้อมูล
+   cod = หัวตารางมี COD_Amount (ใช้เดาชนิดไฟล์) · ช่อง COD_Amount / COD_Account_ID ไม่ถูกอ่านออกมา */
+const SF21_OK={c:(v)=>{ const s=sf103Num(v); return /^[A-Za-z0-9-]{6,40}$/.test(s)&&/\d/.test(s); },
+  n:(v)=>{ const s=String(v==null?'':v).trim(); return /[ก-๙a-zA-Z]{2}/.test(s)&&!/\d{3}/.test(s); },
+  t:(v)=>{ const s=String(v==null?'':v).trim(), d=sf103Num(v).replace(/\D/g,''); return (/[*xX]/.test(s)&&d.length>=4)||/^(?:0|66)?[689]\d{8}$/.test(d); },   /* เบอร์ปิด (******1234 · 089XXX1234) หรือมือถือ 9–10 หลัก · ⛔ เลขบัญชี COD_Account_ID ไม่ผ่าน */
+  z:(v)=>/^\d{5}$/.test(sf103Num(v))};
+function sf21Rate(rows,hi,k,col){ if(col<0) return 0; let a=0,b=0; for(let i=hi+1;i<rows.length&&b<60;i++){ const r=rows[i]||[]; if(r.filter(x=>String(x==null?'':x).trim()).length<4) continue;   /* แถวว่าง/แถวรวมท้าย (ช่องมีค่า < 4) ไม่นับ */ b++; if(SF21_OK[k](r[col])) a++; } return b?a/b:0; }
+function sf21Cols(rows,hi,ci){
+  const K=['c','n','t','z'], sc=(m)=>Math.min(...K.map(k=>sf21Rate(rows,hi,k,m[k])));
+  let best=null,bs=-1,sh=0; for(const d of [0,1,-1]){ const m={}; K.forEach(k=>m[k]=ci[k]<0?-1:ci[k]+d); const v=sc(m); if(v>bs+1e-9){ bs=v; best=m; sh=d; } }
+  if(bs>=0.6) return {ci:best,shift:sh};   /* แถวที่ข้อมูลขาดบางช่องยังได้ (เตือนเป็นแถวอ่านไม่ได้) */
+  const w=Math.max(0,...rows.slice(hi+1,hi+61).map(r=>(r||[]).length)), used=new Set(), m={};
+  for(const k of K){ let bc=-1,bv=0; for(let c=0;c<w;c++){ if(used.has(c)) continue; const v=sf21Rate(rows,hi,k,c)+(c===ci[k]?0.001:0); if(v>bv){ bv=v; bc=c; } } m[k]=bc; if(bc>=0) used.add(bc); }
+  return sc(m)>=0.8?{ci:m,shift:'auto'}:{ci:null,shift:null};
+}
 function sf103Parse(rows){
-  let hi=-1, ci={};
+  let hi=-1, ci={}, cod=false;
   for(let i=0;i<Math.min(rows.length,10);i++){ const h=(rows[i]||[]).map(x=>String(x==null?'':x).trim().toLowerCase());
     const f=(rx)=>h.findIndex(x=>rx.test(x)); const c=f(/consign|tracking|เลขพัสดุ|เลขนำส่ง/);
-    if(c!==-1){ hi=i; ci={c,n:f(/recipient_name|ชื่อ|^ผู้รับ$/),t:f(/tel|phone|เบอร์/),z:f(/zip|postal|ไปรษณีย์/)}; break; } }
-  if(hi<0||ci.n<0||ci.t<0||ci.z<0) return {err:'ไม่พบหัวคอลัมน์ Consignment_no / Recipient_name / Recipient_telephone / Recipient_zipcode — เช็คว่าเป็นไฟล์ขนส่งประจำวัน'};
+    if(c!==-1){ hi=i; ci={c,n:f(/recipient_name|ชื่อ|^ผู้รับ$/),t:f(/tel|phone|เบอร์/),z:f(/zip|postal|ไปรษณีย์/)}; cod=f(/^cod[_ ]?amount$/)!==-1; break; } }
+  if(hi<0||ci.n<0||ci.t<0||ci.z<0) return {err:'ไม่พบหัวคอลัมน์ Consignment_no / Recipient_name / Recipient_telephone / Recipient_zipcode (หรือ เลขพัสดุ / ชื่อผู้รับ / เบอร์ / ไปรษณีย์) — เช็คว่าเป็นไฟล์ขนส่งประจำวัน'};
+  const cc=sf21Cols(rows,hi,ci); if(!cc.ci) return {err:'อ่านคอลัมน์ไม่ได้: ข้อมูลใต้หัวตารางไม่ตรงรูป เลขพัสดุ / ชื่อ / เบอร์ / ไปรษณีย์ — แคปหน้าจอนี้ส่งให้เม้ง'};
+  ci=cc.ci;
   const out=[], badAt=[]; let total=0;
   for(let i=hi+1;i<rows.length;i++){ const r=rows[i]||[]; const g=(k)=>r[ci[k]];
     const c=sf103Num(g('c')), nm=String(g('n')==null?'':g('n')).replace(/\s+/g,' ').trim();
@@ -1515,8 +1541,12 @@ function sf103Parse(rows){
     const td=sf103Num(g('t')).replace(/\D/g,''), t4=td.length>=4?td.slice(-4):'', z=sf103Num(g('z'));
     if(!/^[A-Za-z0-9-]{6,40}$/.test(c)||nm.length<2||!/^\d{4}$/.test(t4)||!/^\d{5}$/.test(z)){ badAt.push(i+1); continue; }
     out.push({c,n:nm,t4,z}); }
-  return {rows:out,total,bad:badAt.length,badAt};
+  return {rows:out,total,bad:badAt.length,badAt,cod,shift:cc.shift};
 }
+/* 💵 cs21: ชนิดไฟล์ = หัว COD_Amount หรือ "COD" ในชื่อไฟล์ (ตัวพิมพ์เล็กใหญ่ไม่สน) · ⛔ ไม่ใช้รูปเลขพัสดุ/เบอร์ */
+function sf21Guess(name,codHdr){ const fn=/(?:^|[^a-z])cod(?:[^a-z]|$)/i.test(String(name||''));
+  return codHdr&&fn?{k:'cod',why:'ระบบเดา: หัวคอลัมน์ COD_Amount + ชื่อไฟล์มี COD'}:codHdr?{k:'cod',why:'ระบบเดา: มีหัวคอลัมน์ COD_Amount'}:fn?{k:'cod',why:'ระบบเดา: ชื่อไฟล์มี COD (ไม่มีหัวคอลัมน์ COD_Amount — เช็คอีกที)'}:{k:'',why:'ระบบเดา: ไม่มี COD_Amount / ชื่อไฟล์ไม่มี COD'}; }
+function sf21Kind(){ const k=$('sfkind').value; SF103.kind=k; $('sfsend').textContent=k==='cod'?'✅ ยืนยันอัปไฟล์ COD':'✅ ยืนยันอัป'; }
 /* วันที่จากชื่อไฟล์ ZERO_dd-mm-yy (ปี พ.ศ. 2 หลัก เช่น 69 = 2569 = 2026) · ไม่เจอ = เมื่อวาน (เวลาไทย) */
 function sf103GuessDay(name){
   const m=String(name||'').match(/(\d{1,2})[-_.](\d{1,2})[-_.](\d{2,4})(?!\d)/);
@@ -1533,10 +1563,14 @@ async function sfLoad(){
   let r=null; try{ r=await sf103Fetch('GET','/ctl/shipfile'); }catch(e){ r=null; }
   const on=!!(r&&r.ok&&r.j&&Array.isArray(r.j.days)); box.classList.toggle('hidden',!on); if(!on) return;
   const days=r.j.days.slice(0,21), y=thaiDay(Date.now()-864e5).replace(/-/g,''), hasY=days.some(x=>x.day===y);
+  SF21_CODOK=Array.isArray(r.j.cod); const cds=SF21_CODOK?r.j.cod.slice(0,21):[];   /* 💵 cs21 */
+  const last=(a)=>a.length?esc(sf103Dmy(a[0].day)):'ยังไม่มี';
+  const top='<div style="margin:6px 0;font-size:13.5px;">📦 ไฟล์ปกติ ถึงวันที่ <b>'+last(days)+'</b> ('+days.length+' วัน)<br>💵 ไฟล์ COD ถึงวันที่ <b>'+(SF21_CODOK?last(cds):'—')+'</b>'+(SF21_CODOK?' ('+cds.length+' วัน)':' <span class="mut">(ระบบยังไม่รองรับไฟล์ COD — รอเม้งกดปุ่มรอบ 225)</span>')+'</div>';
   $('sfpill').textContent=days.length?('มี '+days.length+' วัน'):'ยังไม่มีไฟล์'; $('sfpill').className='pill'+(hasY?'':' warn');
   orbal198();
-  $('sfdays').innerHTML=(hasY?'':'<div class="bd" style="margin:6px 0;">⚠️ ยังไม่มีไฟล์ของเมื่อวาน ('+esc(sf103Dmy(y))+') — อัปไฟล์ที่ขนส่งส่งมาวันนี้ได้เลย</div>')
-    +(days.length?'<div class="mut" style="margin-top:6px;">📅 ไฟล์ที่อัปแล้ว (เก็บ 21 วันล่าสุด)</div>'+days.map(x=>'<div>'+esc(sf103Dmy(x.day))+' · <b>'+Number(x.n||0).toLocaleString('th-TH')+'</b> แถว'+(x.bad?' <span class="mut">(อ่านไม่ได้ '+Number(x.bad)+')</span>':'')+(x.t?' <span class="mut">· อัปเมื่อ '+esc(dmy(x.t)+' '+hhmm(x.t))+'</span>':'')+'</div>').join(''):'<div class="mut" style="margin-top:6px;">ยังไม่มีไฟล์ที่อัป</div>');
+  $('sfdays').innerHTML=top+(hasY?'':'<div class="bd" style="margin:6px 0;">⚠️ ยังไม่มีไฟล์ปกติของเมื่อวาน ('+esc(sf103Dmy(y))+') — อัปไฟล์ที่ขนส่งส่งมาวันนี้ได้เลย</div>')
+    +(days.length?'<div class="mut" style="margin-top:6px;">📅 ไฟล์ปกติที่อัปแล้ว (เก็บ 21 วันล่าสุด)</div>'+days.map(x=>'<div>'+esc(sf103Dmy(x.day))+' · <b>'+Number(x.n||0).toLocaleString('th-TH')+'</b> แถว'+(x.bad?' <span class="mut">(อ่านไม่ได้ '+Number(x.bad)+')</span>':'')+(x.t?' <span class="mut">· อัปเมื่อ '+esc(dmy(x.t)+' '+hhmm(x.t))+'</span>':'')+'</div>').join(''):'<div class="mut" style="margin-top:6px;">ยังไม่มีไฟล์ที่อัป</div>');
+  if(cds.length) $('sfdays').innerHTML+='<div class="mut" style="margin-top:6px;">💵 ไฟล์ COD ที่อัปแล้ว</div>'+cds.map(x=>'<div>'+esc(sf103Dmy(x.day))+' · <b>'+Number(x.n||0).toLocaleString('th-TH')+'</b> แถว'+(x.bad?' <span class="mut">(อ่านไม่ได้ '+Number(x.bad)+')</span>':'')+(x.t?' <span class="mut">· อัปเมื่อ '+esc(dmy(x.t)+' '+hhmm(x.t))+'</span>':'')+'</div>').join('');
 }
 function sf19Info(file,cnt){ const b=Number(file.size)||0; return 'ไฟล์: '+file.name+' · ขนาด '+(b/1e6).toFixed(1)+' MB ('+b.toLocaleString('th-TH')+' ไบต์) · ชนิด '+(file.type||'ไม่ระบุ')+' · ลากมา '+cnt+' ไฟล์'; }
 async function sfPick(file,o){
@@ -1554,24 +1588,27 @@ async function sfPick(file,o){
   SF103.busy=false;
   const p=sf103Parse(rows); if(p.err) return bad(esc(p.err));
   SF103.rows=p.rows; SF103.total=p.total; SF103.bad=p.bad; SF103.badAt=p.badAt;
+  const gk=sf21Guess(file.name,p.cod); $('sfkind').value=gk.k; $('sfkwhy').textContent=gk.why+(p.shift===1?' · หัวตารางเลื่อน 1 ช่อง (จับคอลัมน์จากข้อมูลแล้ว)':p.shift==='auto'||p.shift===-1?' · จับคอลัมน์จากรูปข้อมูล':''); sf21Kind();   /* 💵 cs21 */
   $('sfday').value=sf103GuessDay(file.name); $('sffname').textContent=file.name;
-  $('sfcount').innerHTML='อ่านได้ <b>'+p.rows.length.toLocaleString('th-TH')+'</b> แถว'+(p.bad?' · <span class="bd">อ่านไม่ได้ '+p.bad+' แถว (แถวที่ '+p.badAt.slice(0,8).join(', ')+(p.bad>8?' …':'')+')</span>':' · อ่านไม่ได้ 0 แถว');
+  $('sfcount').innerHTML='อ่านได้ <b>'+p.rows.length.toLocaleString('th-TH')+'</b> แถว'+(p.bad?' · <span class="bd">⚠️ อ่านไม่ได้ '+p.bad+' แถว (แถวที่ '+p.badAt.slice(0,8).join(', ')+(p.bad>8?' …':'')+') — แถวเหล่านี้เอวาจะหาไม่เจอ</span>':' · อ่านไม่ได้ 0 แถว');
   $('sfsend').disabled=!p.rows.length; $('sfsum').classList.remove('hidden');
   $('sfres').innerHTML=multi+(file.size>5e6?'<div class="mut">ℹ️ ไฟล์นี้ '+(file.size/1e6).toFixed(1)+' MB (ปกติ ~0.2 MB) — ใน Excel มีเซลล์ว่างที่มีรูปแบบติดมาเยอะ · อ่านได้ตามปกติ</div>':'');
 }
 async function sfSend(){
   if(!SF103.rows||!SF103.rows.length||SF103.busy) return;
   const day=String($('sfday').value||'').replace(/-/g,''); if(!/^\d{8}$/.test(day)){ toast('ใส่วันที่ของไฟล์ก่อนค่ะ',1); return; }
+  const cod=$('sfkind').value==='cod';   /* 💵 cs21 */
+  if(cod&&!SF21_CODOK){ $('sfres').innerHTML='<div class="bd">ระบบยังไม่รองรับไฟล์ COD (ถ้าอัปตอนนี้จะทับไฟล์ปกติของวันเดียวกัน) — รอเม้งกดปุ่มดีพลอยรอบ 225 แล้วกด F5 ก่อนค่ะ</div>'; return; }
   const body=JSON.stringify(SF103.rows);   /* cs19: worker k1061 เขียนทับทั้งวัน (ไม่ต่อท้าย) → แบ่งส่งไม่ได้ · เกินเพดาน = บอกตัวเลข ไม่ส่ง */
   if(SF103.rows.length>SF19_ROWS||body.length>SF19_BODY){ $('sfres').innerHTML='<div class="bd">ส่งไม่ได้: ไฟล์นี้มี '+SF103.rows.length.toLocaleString('th-TH')+' แถว / ข้อมูลที่จะส่ง '+(body.length/1e6).toFixed(2)+' MB — ระบบรับได้สูงสุด 8,000 แถว / 1.9 MB ต่อวัน (อัปซ้ำวันเดิม = เขียนทับ จึงแบ่งส่งไม่ได้) · แคปหน้าจอนี้ส่งให้เม้ง</div>'; return; }
   SF103.busy=true; $('sfsend').disabled=true; $('sfsend').textContent='กำลังอัป…';
-  try{ const r=await sf103Fetch('PUT','/ctl/shipfile?day='+day,body);
-    if(r.ok&&r.j&&r.j.ok){ $('sfres').innerHTML='<div class="okk">✅ อัปแล้ว '+Number(r.j.n).toLocaleString('th-TH')+' แถว ของวัน '+esc(sf103Dmy(r.j.day))+(r.j.multi?' <span class="mut">(คนเดียวกันหลายกล่อง '+Number(r.j.multi)+' ราย = เอวาไม่ใช้เลขจากไฟล์ให้รายนั้น)</span>':'')+'</div>'; $('sfsum').classList.add('hidden'); SF103.rows=null; toast('อัปไฟล์ขนส่งแล้ว'); sfLoad(); }
+  try{ const r=await sf103Fetch('PUT','/ctl/shipfile?day='+day+(cod?'&kind=cod':''),body);
+    if(r.ok&&r.j&&r.j.ok){ $('sfres').innerHTML='<div class="okk">✅ อัป'+(cod?'ไฟล์ COD แล้ว ':'ไฟล์ปกติแล้ว ')+Number(r.j.n).toLocaleString('th-TH')+' แถว ของวัน '+esc(sf103Dmy(r.j.day))+(r.j.multi?' <span class="mut">(คนเดียวกันหลายกล่อง '+Number(r.j.multi)+' ราย = เอวาไม่ใช้เลขจากไฟล์ให้รายนั้น)</span>':'')+'</div>'; $('sfsum').classList.add('hidden'); SF103.rows=null; toast(cod?'อัปไฟล์ COD แล้ว':'อัปไฟล์ขนส่งแล้ว'); sfLoad(); }
     else if(r.st===413) $('sfres').innerHTML='<div class="bd">'+esc((r.j&&r.j.msg)||'ไฟล์ใหญ่เกิน')+'</div>';
-    else if(r.st===401||r.st===403) $('sfres').innerHTML='<div class="bd">รหัสนี้อัปไฟล์ขนส่งไม่ได้ (เฉพาะรหัสเจ้าของ)</div>';
+    else if(r.st===401||r.st===403) $('sfres').innerHTML='<div class="bd">รหัสนี้อัปไฟล์ขนส่งไม่ได้ (ตอนนี้เฉพาะรหัสเจ้าของ · รหัสแอดมินใช้ได้เมื่อเม้งเปิดสิทธิ์)</div>';
     else $('sfres').innerHTML='<div class="bd">อัปไม่สำเร็จ ('+esc((r.j&&(r.j.msg||r.j.error))||r.st)+')</div>';
   }catch(e){ $('sfres').innerHTML='<div class="bd">อัปไม่สำเร็จ (เน็ต/หมดเวลา) ลองใหม่อีกครั้ง</div>'; }
-  SF103.busy=false; $('sfsend').disabled=!(SF103.rows&&SF103.rows.length); $('sfsend').textContent='✅ ยืนยันอัป';
+  SF103.busy=false; $('sfsend').disabled=!(SF103.rows&&SF103.rows.length); sf21Kind();
 }
 function sfDrop(ev){ ev.preventDefault(); $('sfdrop').classList.remove('on'); const dt=ev.dataTransfer, fs=(dt&&dt.files)||[]; let dir=false;
   try{ const it=dt&&dt.items&&dt.items[0], en=it&&it.webkitGetAsEntry&&it.webkitGetAsEntry(); dir=!!(en&&en.isDirectory); }catch(e){}
