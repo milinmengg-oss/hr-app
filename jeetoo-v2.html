@@ -1050,6 +1050,7 @@ function inputFocused(){ const a=document.activeElement; return !!(a&&(a.tagName
 async function refresh(force){
   if(!KEY) return;
   if(!force && typeof document!=='undefined' && document.hidden) return;   // 💤 แท็บถูกซ่อน = ไม่ยิง (กลับมาแล้ว wakeRefresh ยิงให้)
+  if(!force && _pulseMode723===1 && skip250('o')) return;   /* 💸 cs22 */
   if(_busy){ if(force) _again708=true; return; }   // 🔄 k708: เปลี่ยนร้านระหว่าง poll → ไม่ทิ้ง
   //  ⌨️ k711: เดิมโฟกัสช่องพิมพ์ = หยุดดึงทั้งหน้า → ตอนนี้ดึงต่อ · กล่องที่มีช่องโฟกัสอยู่ไม่ถูกวาดทับ (setHTML)
   _busy=true; const shop=SHOP;
@@ -1086,6 +1087,7 @@ let _allBusy=false;
 async function refreshAllCounts(){
   if(!KEY||!SHOPS.length) return;
   if(typeof document!=='undefined' && document.hidden) return;
+  if(_pulseMode723===1 && skip250('a')) return;   /* 💸 cs22 */
   if(_allBusy) return; _allBusy=true;
   try{
     const others=SHOPS.map(s=>s['ร้าน']).filter(id=>id!==SHOP);
@@ -1723,6 +1725,15 @@ async function loadHealth(){
 /* POST /seed/stockmap + /seed/skumap (key เท่านั้น · สต็อกใช้ร่วมทุกร้าน) */
 
 /* ── วงจรชีวิต ── */
+/* 💸 cs22 · รอบ 250 (บิล Cloudflare KV read 7 ล้าน/วัน · เม้ง 8 ธ.ค. "เอา"): หน้าที่เปิดค้างแต่ไม่มีใครดู = ถามช้าลง · ตอนใช้งานอยู่ = จังหวะเดิมทุกตัว
+   ไม่ได้ถูกมอง = เห็นบนจอ (ไม่ซ่อน) + หน้าต่างไม่โฟกัส + ไม่ขยับเมาส์/พิมพ์/แตะบนหน้านี้ ≥ 3 นาที (นับจากหลุดโฟกัส/ขยับครั้งล่าสุด) → pulse ทุก 60 วิ · ร้านที่เปิด 5 นาที · ร้านอื่น 30 นาที
+   กลับมาใช้ (โฟกัส/ขยับเมาส์/พิมพ์/แตะ) = wakeRefresh เดิม (ถามทันที แล้วเดินรอบเดิม) · แท็บซ่อน = ไม่ยิงเหมือนเดิม · โหมด k722 (pulse ล้ม) ไม่แตะ */
+const IDLE250_MS=180000, IDLE250_GAP={p:60000,o:300000,a:1800000}, _last250={p:0,o:0,a:0};
+let _in250=Date.now(), _idle250=false;
+function idle250(){ try{ if(document.hidden||document.hasFocus()) return false; return Date.now()-_in250>=IDLE250_MS; }catch(e){ return false; } }
+function skip250(k){ const now=Date.now(); if(idle250()){ _idle250=true; if(now-_last250[k]<IDLE250_GAP[k]) return true; } else _idle250=false; _last250[k]=now; return false; }   /* true = ข้ามรอบนี้ (ไม่มีใครดู + ยังไม่ถึงรอบช้า) */
+function act250(){ _in250=Date.now(); if(_idle250){ _idle250=false; wakeRefresh(); } }
+['pointermove','pointerdown','keydown','wheel','touchstart','focus','blur'].forEach(ev=>{ try{ window.addEventListener(ev,act250,{passive:true,capture:true}); }catch(e){} });
 /* 💸 cs18 · รอบ 142: pulse 3 → 10 วิ · ตาข่ายร้านอื่น 60 → 120 วิ (ร้านที่เปิดยัง 60 วิ) — ค่า KV ต่อแท็บลด ~70% · งานใหม่ขึ้นจอช้าลงไม่เกิน ~7 วิ */
 /* ── 📡 k723 · งานรอบ 34 ข้อ 2: ถาม /ctl/pulse (worker k844) ทุก 3 วิ → ดึง /ctl/board เฉพาะร้านที่ป้ายขยับ ──
    ร้านที่เปิด = วาดใหม่ทันที · ร้านอื่น = อัปเดตตัวเลข badge · แชทร้านที่เปิด (c) ขยับ = ดึงได้ไม่ถี่กว่า 5 วิ (เท่า k722)
@@ -1755,6 +1766,7 @@ function recheck723(id,res){ const k=CHK723[id]; if(!k) return; if(res==='new'||
 async function pulse723(){
   if(!KEY||_pulseBusy723) return;
   if(typeof document!=='undefined'&&document.hidden) return;
+  if(_pulseMode723===1&&skip250('p')) return;   /* 💸 cs22 */
   if(_pulseMode723===-1&&_probe723) return;                 // โหมด k722 รอเวลาลองใหม่อยู่
   _pulseBusy723=true;
   try{
@@ -1774,7 +1786,7 @@ async function pulse723(){
 function stopPoll(){ if(_poll) clearInterval(_poll); if(_pollAll) clearInterval(_pollAll); if(_pulse723) clearInterval(_pulse723); _poll=_pollAll=_pulse723=null; }
 function startPoll(){ stopPoll();
   if(_pulseMode723===-1){ _poll=setInterval(()=>refresh(false),5000); _pollAll=setInterval(refreshAllCounts,20000); }   /* k722 เดิม (worker เก่า / pulse ล้ม) */   // ⚡ k712: 15 → 5 วิ · k722: 90 → 20 วิ
-  else{ _poll=setInterval(()=>refresh(false),60000); _pollAll=setInterval(refreshAllCounts,120000); _pulse723=setInterval(pulse723,10000); }   /* 📡 k723: pulse 3 วิ + ตาข่ายดึงเต็ม 60/60 วิ */
+  else{ _poll=setInterval(()=>refresh(false),60000); _pollAll=setInterval(refreshAllCounts,600000); _pulse723=setInterval(pulse723,10000); }   /* 💸 cs22: ตาข่ายร้านอื่น 120 → 600 วิ (ตัวเลขร้านอื่นขยับตาม pulse 10 วิ เหมือนเดิม) */   /* 📡 k723: pulse 3 วิ + ตาข่ายดึงเต็ม 60/60 วิ */
 }
 async function init(){
   if(!KEY){ $('app').classList.add('hidden'); $('keyscreen').classList.remove('hidden'); $('navbar').style.display='none'; return; }
