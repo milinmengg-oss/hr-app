@@ -600,7 +600,7 @@ async function fetchJ(url,opt){                            // fetch + จับ 
   //  ⏱ 26 ก.ย.: หมดเวลา 15 วิ — เดิมถ้าเน็ตค้าง fetch ไม่กลับ _busy ค้าง true → หน้าหยุดอัปเดตถาวรจนรีโหลด
   opt=Object.assign({},opt||{}); let _ac=null; try{ if(typeof AbortController!=='undefined'&&!opt.signal){ _ac=new AbortController(); opt.signal=_ac.signal; setTimeout(()=>{ try{ _ac.abort(); }catch(e){} },15000); } }catch(e){}
   const r=await fetch(url,opt);
-  if(r.status===403){ forbidden(); throw new Error('forbidden'); }
+  if(r.status===403){ if(opt.k438) throw new Error('k438'); forbidden(); throw new Error('forbidden'); }   /* 🚨 รอบ 438: payinfo/promo-แก้ = เจ้าของ/เจ้านาย · 403 ตรงนี้ไม่ใช่รหัสผิด → ไม่เด้งออก */
   let d={}; try{ d=await r.json(); }catch(e){ d={}; }
   return {ok:r.ok, status:r.status, d};
 }
@@ -1683,7 +1683,7 @@ async function promoFanout(body,label){
   const res=await Promise.all(targets.map(async id=>{ try{ const r=await fetch(qs('/ctl/promo',id),{method:'POST',body}); let d={}; try{ d=await r.json(); }catch(e){} return {id,ok:r.ok&&d.ok!==0,status:r.status,why:d['ผิดตรงไหน']||''}; }catch(e){ return {id,ok:false,status:'เน็ต',why:''}; } }));
   const fail=res.filter(x=>!x.ok);
   $('promores').innerHTML=res.map(x=>'<div class="'+(x.ok?'okk':'bd')+'">'+(x.ok?'✅':'⛔')+' '+esc(shopLabel(x.id))+(x.ok?'':' — ไม่สำเร็จ ('+esc(x.why||x.status)+')')+'</div>').join('');
-  if(fail.some(x=>x.status===403)){ forbidden(); return; }
+  if(fail.some(x=>x.status===403)){ toast('🔒 บัญชีรับโอน/โปรคิดยอด: เฉพาะเจ้าของหรือเจ้านาย — รหัสพนักงานดู/แก้ไม่ได้',1); loadPromo(); return; }   /* 🚨 รอบ 438: ร้านในรายการ = ร้านในสิทธิ์แล้ว · 403 = ล็อกเจ้าของ/เจ้านาย ไม่ใช่รหัสผิด */
   if(!fail.length) toast(label+' ('+res.length+' ร้าน)'); else toast('ไม่ครบ — พลาด: '+fail.map(x=>shopLabel(x.id)).join(', '),1);
   loadPromo();
 }
@@ -1691,30 +1691,30 @@ async function savePromo(){
   const cfg={v:1,active:$('pmActive').checked,name:$('pmName').value.trim(),type:$('pmType').value,minOrder:Number($('pmMin').value),methods:[$('pmMethod').value],start:pmFromBox($('pmStart').value),end:pmFromBox($('pmEnd').value),msg:$('pmMsg').value.trim(),exclude:$('pmExclude').value.split(',').map(x=>x.trim()).filter(Boolean)};
   if(cfg.active && !confirm('เปิดโปรของร้าน "'+shopLabel()+'" ?\n\n'+(cfg.name||'(ไม่มีชื่อ)')+'\nซื้อครบ '+cfg.minOrder+' บาท = ส่งฟรีพัสดุ\nถึง '+cfg.end+'\n\nมีผลกับยอดเงินที่ลูกค้าจ่ายจริง')) return;
   if(PSCOPE==='all'){ if(!confirm('ตั้งโปรนี้ให้ทุกร้านที่ฉันดูแล ('+SHOPS.length+' ร้าน)?\n\n'+(cfg.name||'(ไม่มีชื่อ)')+' · ครบ '+cfg.minOrder+' บาท · ถึง '+cfg.end+'\n\nโปรเดิมของแต่ละร้านจะถูกทับ')) return; await promoFanout(JSON.stringify(cfg),'บันทึกโปรทุกร้านแล้ว'); return; }
-  try{ const r=await fetchJ(q('/ctl/promo'),{method:'POST',body:JSON.stringify(cfg)});
+  try{ const r=await fetchJ(q('/ctl/promo'),{method:'POST',body:JSON.stringify(cfg),k438:1});
     if(!r.ok||r.d.ok===0){ toast('⛔ '+(r.d['ผิดตรงไหน']||'บันทึกไม่สำเร็จ'),1); return; }
     toast('บันทึกโปรแล้ว — '+(r.d['สถานะ']||'')); loadPromo();
-  }catch(e){ if(e.message!=='forbidden') toast('บันทึกไม่สำเร็จ',1); }
+  }catch(e){ if(e.message==='k438'){ toast('🔒 บัญชีรับโอน/โปรคิดยอด: เฉพาะเจ้าของหรือเจ้านาย — รหัสพนักงานดู/แก้ไม่ได้',1); return; } if(e.message!=='forbidden') toast('บันทึกไม่สำเร็จ',1); }
 }
 async function clearPromo(){
   if(PSCOPE==='all'){ if(!confirm('ลบโปรทิ้ง "ทุกร้านที่ฉันดูแล" ('+SHOPS.length+' ร้าน)?\n\nค่าส่งทุกร้านจะกลับไปใช้กฎเดิมทันที')) return; await promoFanout('null','ยกเลิกโปรทุกร้านแล้ว'); return; }
   if(!confirm('ลบโปรของร้าน "'+shopLabel()+'" ทิ้ง?\n\nค่าส่งจะกลับไปใช้กฎเดิมของร้านทันที')) return;
-  try{ const r=await fetchJ(q('/ctl/promo'),{method:'POST',body:'null'}); if(!r.ok||r.d.ok===0){ toast('ลบไม่สำเร็จ',1); return; } toast('ยกเลิกโปรแล้ว'); loadPromo(); }
-  catch(e){ if(e.message!=='forbidden') toast('ทำรายการไม่สำเร็จ',1); }
+  try{ const r=await fetchJ(q('/ctl/promo'),{method:'POST',body:'null',k438:1}); if(!r.ok||r.d.ok===0){ toast('ลบไม่สำเร็จ',1); return; } toast('ยกเลิกโปรแล้ว'); loadPromo(); }
+  catch(e){ if(e.message==='k438'){ toast('🔒 บัญชีรับโอน/โปรคิดยอด: เฉพาะเจ้าของหรือเจ้านาย — รหัสพนักงานดู/แก้ไม่ได้',1); return; } if(e.message!=='forbidden') toast('ทำรายการไม่สำเร็จ',1); }
 }
 /* 💳 บัญชี GET/POST /ctl/payinfo */
 async function loadPay(){
-  try{ const r=await fetchJ(q('/ctl/payinfo')); if(!r.ok) throw 0; const d=r.d; if(!inputFocused()) $('payinfo').value=d['ข้อมูลโอน']||'';
-    const h=(d['แก้ล่าสุด']||[])[0]; $('paysrc').textContent='ที่มา: '+(d['แหล่งที่มา']||'-')+(h?' · แก้ล่าสุด '+h['เวลา']:''); }catch(e){ $('paysrc').textContent='อ่านไม่ได้'; }
+  try{ const r=await fetchJ(q('/ctl/payinfo'),{k438:1}); if(!r.ok) throw 0; const d=r.d; if(!inputFocused()) $('payinfo').value=d['ข้อมูลโอน']||'';
+    const h=(d['แก้ล่าสุด']||[])[0]; $('paysrc').textContent='ที่มา: '+(d['แหล่งที่มา']||'-')+(h?' · แก้ล่าสุด '+h['เวลา']:''); }catch(e){ if(e.message==='k438'){ $('payinfo').value=''; $('payinfo').disabled=true; $('paysrc').textContent='🔒 บัญชีรับโอน/โปรคิดยอด: เฉพาะเจ้าของหรือเจ้านาย — รหัสพนักงานดู/แก้ไม่ได้'; return; } $('paysrc').textContent='อ่านไม่ได้'; }
 }
 async function savePay(){
   const v=$('payinfo').value.trim();
   if(v && !confirm('💸 เปลี่ยนเลขบัญชีรับโอนของร้าน "'+shopLabel()+'" ?\n\n'+v+'\n\nลูกค้าทุกคนของร้านนี้หลังจากนี้จะโอนเข้าบัญชีนี้ทันที')) return;
   if(!v && !confirm('ล้างเลขบัญชีของร้าน "'+shopLabel()+'" ?\n\nจะกลับไปใช้บัญชีตั้งต้นใน Cloudflare')) return;
-  try{ const r=await fetchJ(q('/ctl/payinfo'),{method:'POST',body:v});
+  try{ const r=await fetchJ(q('/ctl/payinfo'),{method:'POST',body:v,k438:1});
     if(!r.ok||r.d.error){ toast(r.d.error||'บันทึกไม่สำเร็จ',1); return; }
     toast('บันทึกเลขบัญชีสำเร็จ — การ์ดโอนเงินหลังจากนี้ใช้บัญชีใหม่ทันที'); loadPay();
-  }catch(e){ if(e.message!=='forbidden') toast('บันทึกไม่สำเร็จ',1); }
+  }catch(e){ if(e.message==='k438'){ toast('🔒 บัญชีรับโอน/โปรคิดยอด: เฉพาะเจ้าของหรือเจ้านาย — รหัสพนักงานดู/แก้ไม่ได้',1); return; } if(e.message!=='forbidden') toast('บันทึกไม่สำเร็จ',1); }
 }
 /* ❤️ GET /ctl/health → build pill + อายุสต็อก + JSON ดิบ */
 async function loadHealth(){
