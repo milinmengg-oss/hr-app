@@ -791,19 +791,21 @@ const MENU446=[['work','📥 งาน + หลังการขาย','ดู
  ['ship','📦 ไฟล์ขนส่ง','',[0,1,2]],
  ['alog','🕓 ประวัติการใช้งาน','ดูอย่างเดียว · หัวหน้าเห็นเฉพาะร้าน/ลูกทีมของตัวเอง',[0,1]],
  ['staff','👥 จัดการพนักงาน','หัวหน้า = สร้าง/แก้ได้เฉพาะพนักงานแอดมิน ไม่เกินสิทธิ์ตัวเอง',[0,2]],
+ ['fee','🛵 เว็บเช็คค่าส่ง','ใช้ได้ = เข้าเว็บเช็คค่าส่งด้วยบัญชีนี้ · ชื่อในใบราคามาจากบัญชี แก้เองไม่ได้',[0,2]],   /* 🛵 รอบ 460 (ก่อนแถว 🏦 ให้แถวเลขบัญชีอยู่ท้ายเหมือนเดิม) */
  ['pay','🏦 เลขบัญชีรับเงิน','ให้สิทธิ์ได้เฉพาะเจ้าของระบบ · ใช้ได้เฉพาะร้านที่บัญชีนี้ดูแล · ทุกการแก้ลงประวัติ',[0,1,2]]];
 const POS446={owner:'เจ้าของระบบ',boss:'เจ้านาย',lead:'หัวหน้าแอดมิน',staff:'พนักงานแอดมิน'};
 const LV446=['ไม่ได้','ดู','แก้'];
 /* ค่าเริ่มต้นตามตำแหน่ง = สิทธิ์ของรหัสกลุ่มเดิม (รอบ 438): ทีม = งาน/แชท/เปิดปิดบอท/ประกาศ/ดูโปร · เจ้านาย = + บัญชีรับเงิน + สรุป */
-const MDEF446={owner:{work:2,chat:2,bot:2,notice:2,promo:2,stats:1,ship:2,alog:1,staff:2,pay:2},
- boss:{work:2,chat:2,bot:2,notice:2,promo:2,stats:1,ship:0,alog:1,staff:0,pay:2},
- lead:{work:2,chat:2,bot:2,notice:2,promo:1,stats:0,ship:0,alog:1,staff:2,pay:0},
- staff:{work:2,chat:2,bot:2,notice:2,promo:1,stats:0,ship:0,alog:0,staff:0,pay:0}};
+const MDEF446={owner:{work:2,chat:2,bot:2,notice:2,promo:2,stats:1,ship:2,alog:1,staff:2,pay:2,fee:2},
+ boss:{work:2,chat:2,bot:2,notice:2,promo:2,stats:1,ship:0,alog:1,staff:0,pay:2,fee:2},
+ lead:{work:2,chat:2,bot:2,notice:2,promo:1,stats:0,ship:0,alog:1,staff:2,pay:0,fee:2},
+ staff:{work:2,chat:2,bot:2,notice:2,promo:1,stats:0,ship:0,alog:0,staff:0,pay:0,fee:2}};
 const KIND446={login:['🔓 เข้าสู่ระบบ','in'],logout:['🚪 ออกจากระบบ',''],fail:['⚠️ ใส่รหัสผิด','bad'],locked:['⛔ ล็อกชั่วคราว','bad'],passwd:['🔑 เปลี่ยนรหัสผ่าน','st'],
  accept:['👨‍💼 รับเคส',''],done:['✅ เก็บเคส',''],orderdone:['🧾 ลง XSelly แล้ว',''],reply:['💬 ตอบลูกค้า (จากหลังบ้าน)',''],expfee:['🛵 ส่งค่าส่งด่วน',''],
  mute:['⏸ พักเอวา (รายห้อง)','bot'],unmute:['▶️ ให้เอวาตอบต่อ (รายห้อง)','bot'],bot_off:['⏹ ปิดเอวาทั้งร้าน','bot'],bot_on:['⏯ เปิดเอวาทั้งร้าน','bot'],unmute_all:['▶️ เอวาตอบทุกห้อง','bot'],
  set:['⚙️ แก้ตั้งค่า','set'],deny:['🚫 ถูกปฏิเสธสิทธิ์','bad'],use:['🖱 ใช้งานอื่น (บันทึก/แก้)',''],sw_team:['🔐 สวิตช์รหัสร่วม','set'],
- st_new:['👤 สร้างบัญชี','st'],st_edit:['✏️ แก้บัญชี/สิทธิ์','st'],st_reset:['🔑 รีเซ็ตรหัส','st'],st_off:['⛔ ระงับบัญชี','st'],st_on:['✅ เปิดบัญชี','st'],st_kick:['📴 บังคับออกทุกเครื่อง','st']};
+ st_new:['👤 สร้างบัญชี','st'],st_edit:['✏️ แก้บัญชี/สิทธิ์','st'],st_reset:['🔑 รีเซ็ตรหัส','st'],st_off:['⛔ ระงับบัญชี','st'],st_on:['✅ เปิดบัญชี','st'],st_kick:['📴 บังคับออกทุกเครื่อง','st'],
+ fee_chk:['🔎 เช็คค่าส่ง',''],fee_save:['💾 บันทึกใบราคาค่าส่ง',''],fee_send:['🛵 ส่งใบให้ไรเดอร์',''],fee_edit:['✏️ แก้ใบราคาค่าส่ง',''],fee_sw:['🔐 สวิตช์รหัสร่วมเว็บเช็คค่าส่ง','st']};   /* 🛵 รอบ 460 */
 const SET446={payinfo:'เลขบัญชีรับเงิน',promo:'โปรส่งฟรี',notice:'ประกาศ',menucfg:'เมนูออนไลน์',menuimgup:'รูปเมนู',review:'รีวิว',shipfile:'ไฟล์ขนส่ง',rebuy:'ซื้อซ้ำ',relay:'ส่งต่อ LINE'};
 let SESS=''; try{ SESS=localStorage.getItem('g2sess')||''; }catch(e){}
 let ME=null, ACCT_ON=null, LEG446=0, ST446=null, AL446=[], ED446=null, TOFF448=0;
@@ -963,7 +965,7 @@ function edMenus446(){ const p=ED446.pos, lead=ST446.me.pos==='lead';
   $('edmenus446').innerHTML=MENU446.map(m=>{ const k=m[0], v=ED446.menus[k]|0;
     const lock=p==='owner'||(k==='pay'&&lead)||(k==='staff'&&p!=='lead');   /* 🏦 รอบ 459: เลขบัญชี = เจ้าของเลือก ไม่ได้/ดู/แก้ ได้ทุกตำแหน่ง · หัวหน้าเห็น 🔒 */
     const why=p==='owner'?'':k==='pay'&&lead?'🔒 เฉพาะเจ้าของระบบให้สิทธิ์นี้ได้':k==='staff'&&p!=='lead'?'🔒 ตามตำแหน่ง':'';
-    const seg=lock?'<span class="lock446">'+(p==='owner'?'✓ แก้':why)+'</span>':'<span class="seg446">'+m[3].map(l=>'<button class="'+(v===l?'on ':'')+(l===2?'e':l===0?'n':'')+'"'+(l>myMax446(k)?' disabled':'')+' onclick="ED446.menus[\''+k+'\']='+l+';edMenus446()">'+LV446[l]+'</button>').join('')+'</span>';
+    const seg=lock?'<span class="lock446">'+(p==='owner'?'✓ แก้':why)+'</span>':'<span class="seg446">'+m[3].map(l=>'<button class="'+(v===l?'on ':'')+(l===2?'e':l===0?'n':'')+'"'+(l>myMax446(k)?' disabled':'')+' onclick="ED446.menus[\''+k+'\']='+l+';edMenus446()">'+(k==='fee'&&l===2?'ใช้ได้':LV446[l])+'</button>').join('')+'</span>';
     return '<tr><td>'+esc(m[1])+(m[2]?'<small>'+esc(m[2])+'</small>':'')+'</td><td>'+seg+'</td></tr>'; }).join(''); }
 function gen446(){ const A='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789'; const b=new Uint32Array(10); crypto.getRandomValues(b); let s=''; for(let i=0;i<10;i++) s+=A[b[i]%A.length]; return /\d/.test(s)&&/[A-Za-z]/.test(s)?s:gen446(); }
 async function staffSave446(){ const e=$('ederr446'); e.textContent='';
@@ -985,24 +987,24 @@ async function staffActive446(u,on){ if(!confirm(on?'เปิดใช้บั
 async function staffKick446(u){ if(!confirm('บังคับ @'+u+' ออกจากระบบทุกเครื่องตอนนี้?')) return;
   const r=await acct446('staff',{op:'kick',u}); if(r.ok&&r.d.ok){ toast('สั่งออกทุกเครื่องแล้ว'); staffLoad446(); } else toast(err446(r),1); }
 /* ═══ 🕓 ประวัติการใช้งาน ═══ */
-function who446(x){ if(String(x.u||'').charAt(0)==='#'){ const t=String(x.u).slice(1); if(t==='owner') return '<span class="pos446 owner">🔑 กุญแจเจ้าของ</span>'; return '<span class="pos446 legacy">รหัสร่วม</span> '+esc((TEAM_TH&&TEAM_TH[t])||t); } return '<b>'+esc(x.nick||x.u)+'</b> <span class="pos446 '+esc(x.pos||'')+'">'+esc(POS446[x.pos]||'')+'</span>'; }
+function who446(x){ if(String(x.u||'').charAt(0)==='#'){ const t=String(x.u).slice(1); if(t==='owner') return '<span class="pos446 owner">🔑 กุญแจเจ้าของ</span>'; return '<span class="pos446 legacy">รหัสร่วม</span> '+esc(t==='fee'?'เว็บเช็คค่าส่ง':(TEAM_TH&&TEAM_TH[t])||t)+(x.nick?' · '+esc(x.nick):''); } return '<b>'+esc(x.nick||x.u)+'</b> <span class="pos446 '+esc(x.pos||'')+'">'+esc(POS446[x.pos]||'')+'</span>'; }
 function dif446(x){ const d=x.d||{}; let h=''; const k=x.kind;
   if(k==='set'||k==='deny') h+='<b>'+esc(SET446[x.target]||x.target||'')+'</b> ';
   else if(/^st_/.test(k)||k==='fail'||k==='locked') h+=x.target?'@'+esc(x.target)+' ':'';
-  else if(x.target) h+='<span class="mut">ห้อง '+esc(x.target)+'</span> ';
+  else if(x.target) h+='<span class="mut">'+(/^fee_/.test(k)?'ใบ ':'ห้อง ')+esc(x.target)+'</span> ';
   if(d.b!=null||d.a!=null) h+='<div class="dif446">'+(d.b!=null?'<s>'+esc(d.b)+'</s><br>':'')+(d.a!=null?'<u>'+esc(d.a)+'</u>':'')+'</div>';
   if(d.x) h+='<div class="dif446">'+esc(d.x)+'</div>';
   return h||'<span class="mut">—</span>'; }
 function alFill446(users){ const su=$('alu446'), cur=su.value; su.innerHTML='<option value="">พนักงานทุกคน</option>'+(users||[]).map(u=>'<option value="'+esc(u.u)+'">'+esc(u.u==='#owner'?'🔑 กุญแจเจ้าของ':u.u.charAt(0)==='#'?'รหัสร่วม '+((TEAM_TH&&TEAM_TH[u.u.slice(1)])||u.u.slice(1)):(u.nick||u.u)+' (@'+u.u+')')+'</option>').join(''); su.value=cur;
-  const ss=$('als446'); if(ss.options.length<=1) ss.innerHTML='<option value="">ทุกร้าน</option>'+(SHOPS||[]).map(s=>'<option value="'+esc(s['ร้าน'])+'">'+esc(shopLabel(s['ร้าน']))+'</option>').join('');
-  const sk=$('alk446'); if(sk.options.length<=1) sk.innerHTML='<option value="">ทุกประเภท</option>'+[['login,logout,fail,locked,passwd','🔓 เข้า/ออกระบบ ทั้งหมด'],['accept,done,orderdone','👨‍💼 รับเคส/ปิดเคส'],['reply','💬 ตอบลูกค้า'],['mute,unmute,bot_on,bot_off,unmute_all','🤖 เปิด/ปิดเอวา'],['set','⚙️ แก้ตั้งค่า'],['st_new,st_edit,st_reset,st_off,st_on,st_kick','👥 จัดการบัญชี'],['deny,fail,locked','🚫 ถูกปฏิเสธ/ใส่รหัสผิด'],['use','🖱 ใช้งานอื่น (บันทึก/แก้)'],['sw_team','🔐 สวิตช์รหัสร่วม']].map(o=>'<option value="'+o[0]+'">'+o[1]+'</option>').join('')+Object.keys(KIND446).map(k=>'<option value="'+k+'">· '+KIND446[k][0]+'</option>').join(''); }
+  const ss=$('als446'); if(ss.options.length<=1) ss.innerHTML='<option value="">ทุกร้าน</option>'+(SHOPS||[]).map(s=>'<option value="'+esc(s['ร้าน'])+'">'+esc(shopLabel(s['ร้าน']))+'</option>').join('')+'<option value="fee">🛵 เว็บเช็คค่าส่ง</option>';
+  const sk=$('alk446'); if(sk.options.length<=1) sk.innerHTML='<option value="">ทุกประเภท</option>'+[['login,logout,fail,locked,passwd','🔓 เข้า/ออกระบบ ทั้งหมด'],['accept,done,orderdone','👨‍💼 รับเคส/ปิดเคส'],['reply','💬 ตอบลูกค้า'],['mute,unmute,bot_on,bot_off,unmute_all','🤖 เปิด/ปิดเอวา'],['set','⚙️ แก้ตั้งค่า'],['st_new,st_edit,st_reset,st_off,st_on,st_kick','👥 จัดการบัญชี'],['deny,fail,locked','🚫 ถูกปฏิเสธ/ใส่รหัสผิด'],['use','🖱 ใช้งานอื่น (บันทึก/แก้)'],['sw_team','🔐 สวิตช์รหัสร่วม'],['fee_chk,fee_save,fee_send,fee_edit,fee_sw','🛵 เว็บเช็คค่าส่ง (เช็ค/บันทึก/แก้)']].map(o=>'<option value="'+o[0]+'">'+o[1]+'</option>').join('')+Object.keys(KIND446).map(k=>'<option value="'+k+'">· '+KIND446[k][0]+'</option>').join(''); }
 async function alogLoad446(reset){ if(reset!==0){ AL446=[]; $('albody446').innerHTML='<tr><td colspan="5" class="mut">กำลังโหลด…</td></tr>'; }
   const P=[['u',$('alu446').value],['shop',$('als446').value],['kind',$('alk446').value],['from',$('alf446').value],['to',$('alt446').value]]; if(reset===0&&AL446.length) P.push(['before',AL446[AL446.length-1].id]);
   const r=await acct446('alog',null,P.filter(x=>x[1]).map(x=>x[0]+'='+enc(x[1])).join('&'));
   if(!r.ok||!r.d.ok){ $('albody446').innerHTML='<tr><td colspan="5" class="mut">'+(r.st===403?'🔒 ไม่มีสิทธิ์ดูประวัติ':'โหลดไม่สำเร็จ ลองใหม่')+'</td></tr>'; return; }
   AL446=AL446.concat(r.d.rows||[]); alFill446(r.d.users);
   $('alnote446').textContent='เก็บย้อนหลัง '+(r.d.keep||180)+' วัน · ไม่เก็บรหัสผ่าน/โทเคน/ข้อความลูกค้า · เลขบัญชีเหลือ 4 ตัวท้าย · "ตอบลูกค้า" นับเฉพาะที่ตอบจากหลังบ้านนี้ (ที่พิมพ์ใน LINE OA โดยตรง ระบบรู้ไม่ได้ว่าใครพิมพ์)';
-  $('albody446').innerHTML=AL446.length?AL446.map(x=>{ const K=KIND446[x.kind]||[x.kind,'']; return '<tr><td>'+esc(dmy(x.t)+' '+hhmm(x.t))+'</td><td>'+who446(x)+'</td><td>'+esc(x.shop?shopLabel(x.shop):'—')+'</td><td><span class="k446 '+K[1]+'">'+esc(K[0])+'</span></td><td>'+dif446(x)+'</td></tr>'; }).join(''):'<tr><td colspan="5" class="mut">ไม่พบรายการ</td></tr>';
+  $('albody446').innerHTML=AL446.length?AL446.map(x=>{ const K=KIND446[x.kind]||[x.kind,'']; return '<tr><td>'+esc(dmy(x.t)+' '+hhmm(x.t))+'</td><td>'+who446(x)+'</td><td>'+esc(x.shop==='fee'?'🛵 เช็คค่าส่ง':x.shop?shopLabel(x.shop):'—')+'</td><td><span class="k446 '+K[1]+'">'+esc(K[0])+'</span></td><td>'+dif446(x)+'</td></tr>'; }).join(''):'<tr><td colspan="5" class="mut">ไม่พบรายการ</td></tr>';
   $('almore446').classList.toggle('hidden',!r.d.more); }
 document.addEventListener('keydown',e=>{ const a=document.activeElement&&document.activeElement.id; if(e.key==='Enter'&&(a==='lgu446'||a==='lgp446')) login446(); if(e.key==='Enter'&&(a==='pwc446')) pwSave446(); if(e.key==='Escape') mdClose446(); });
 document.addEventListener('keyup',e=>{ if((e.target&&e.target.id)==='lgp446'&&e.getModifierState) $('lgcaps446').textContent=e.getModifierState('CapsLock')?'⇪ เปิด Caps Lock อยู่':''; });
