@@ -639,7 +639,7 @@ details.tech pre{background:#0f1115;border:1px solid var(--line);border-radius:8
         <p>บรรทัด 1 = ธนาคาร + เลขบัญชี · บรรทัด 2 = ชื่อบัญชี · มีผลทันที (ระบบจดประวัติ)</p>
         <textarea id="payinfo" placeholder="ธนาคารกสิกรไทย 123-4-56789-0&#10;ชื่อบัญชี ..."></textarea>
         <div class="mut" id="paysrc" style="margin-top:6px;"></div>
-        <div class="acts"><div class="sp"></div><button class="p" onclick="savePay()">💾 บันทึกเลขบัญชี</button></div>
+        <div class="acts"><div class="sp"></div><button class="p" id="paySaveBtn" onclick="savePay()">💾 บันทึกเลขบัญชี</button></div>
       </div>
     </div>
 
@@ -791,7 +791,7 @@ const MENU446=[['work','📥 งาน + หลังการขาย','ดู
  ['ship','📦 ไฟล์ขนส่ง','',[0,1,2]],
  ['alog','🕓 ประวัติการใช้งาน','ดูอย่างเดียว · หัวหน้าเห็นเฉพาะร้าน/ลูกทีมของตัวเอง',[0,1]],
  ['staff','👥 จัดการพนักงาน','หัวหน้า = สร้าง/แก้ได้เฉพาะพนักงานแอดมิน ไม่เกินสิทธิ์ตัวเอง',[0,2]],
- ['pay','🏦 เลขบัญชีรับเงิน','🔒 เฉพาะเจ้าของ/เจ้านาย (ตายตัว)',[0,1,2]]];
+ ['pay','🏦 เลขบัญชีรับเงิน','ให้สิทธิ์ได้เฉพาะเจ้าของระบบ · ใช้ได้เฉพาะร้านที่บัญชีนี้ดูแล · ทุกการแก้ลงประวัติ',[0,1,2]]];
 const POS446={owner:'เจ้าของระบบ',boss:'เจ้านาย',lead:'หัวหน้าแอดมิน',staff:'พนักงานแอดมิน'};
 const LV446=['ไม่ได้','ดู','แก้'];
 /* ค่าเริ่มต้นตามตำแหน่ง = สิทธิ์ของรหัสกลุ่มเดิม (รอบ 438): ทีม = งาน/แชท/เปิดปิดบอท/ประกาศ/ดูโปร · เจ้านาย = + บัญชีรับเงิน + สรุป */
@@ -961,8 +961,8 @@ function edShop446(id,on){ if(ED446.shops==='*') ED446.shops=[]; const i=ED446.s
 function edMenus446(){ const p=ED446.pos, lead=ST446.me.pos==='lead';
   $('edmnote446').textContent=p==='owner'?'เจ้าของระบบมีสิทธิ์ทุกหัวข้อ (ล็อกไว้)':(lead?'ให้ได้ไม่เกินสิทธิ์ของคุณ · ช่องที่จางคือเกินสิทธิ์ของคุณ':'กดเลือก ไม่ได้ / ดู / แก้ ทีละหัวข้อ');
   $('edmenus446').innerHTML=MENU446.map(m=>{ const k=m[0], v=ED446.menus[k]|0;
-    const lock=p==='owner'||(k==='pay'&&p!=='boss')||(k==='staff'&&p!=='lead');
-    const why=p==='owner'?'':k==='pay'&&p!=='boss'?'🔒 ตายตัว: เฉพาะเจ้าของ/เจ้านาย':k==='staff'&&p!=='lead'?'🔒 ตามตำแหน่ง':'';
+    const lock=p==='owner'||(k==='pay'&&lead)||(k==='staff'&&p!=='lead');   /* 🏦 รอบ 459: เลขบัญชี = เจ้าของเลือก ไม่ได้/ดู/แก้ ได้ทุกตำแหน่ง · หัวหน้าเห็น 🔒 */
+    const why=p==='owner'?'':k==='pay'&&lead?'🔒 เฉพาะเจ้าของระบบให้สิทธิ์นี้ได้':k==='staff'&&p!=='lead'?'🔒 ตามตำแหน่ง':'';
     const seg=lock?'<span class="lock446">'+(p==='owner'?'✓ แก้':why)+'</span>':'<span class="seg446">'+m[3].map(l=>'<button class="'+(v===l?'on ':'')+(l===2?'e':l===0?'n':'')+'"'+(l>myMax446(k)?' disabled':'')+' onclick="ED446.menus[\''+k+'\']='+l+';edMenus446()">'+LV446[l]+'</button>').join('')+'</span>';
     return '<tr><td>'+esc(m[1])+(m[2]?'<small>'+esc(m[2])+'</small>':'')+'</td><td>'+seg+'</td></tr>'; }).join(''); }
 function gen446(){ const A='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789'; const b=new Uint32Array(10); crypto.getRandomValues(b); let s=''; for(let i=0;i<10;i++) s+=A[b[i]%A.length]; return /\d/.test(s)&&/[A-Za-z]/.test(s)?s:gen446(); }
@@ -2162,8 +2162,8 @@ async function clearPromo(){
 }
 /* 💳 บัญชี GET/POST /ctl/payinfo */
 async function loadPay(){
-  try{ const r=await fetchJ(q('/ctl/payinfo'),{k438:1}); if(!r.ok) throw 0; const d=r.d; if(!inputFocused()) $('payinfo').value=d['ข้อมูลโอน']||'';
-    const h=(d['แก้ล่าสุด']||[])[0]; $('paysrc').textContent='ที่มา: '+(d['แหล่งที่มา']||'-')+(h?' · แก้ล่าสุด '+h['เวลา']:''); }catch(e){ if(e.message==='k438'){ $('payinfo').value=''; $('payinfo').disabled=true; $('paysrc').textContent='🔒 บัญชีรับโอน/โปรคิดยอด: เฉพาะเจ้าของหรือเจ้านาย — รหัสพนักงานดู/แก้ไม่ได้'; return; } $('paysrc').textContent='อ่านไม่ได้'; }
+  try{ const r=await fetchJ(q('/ctl/payinfo'),{k438:1}); if(!r.ok) throw 0; const d=r.d; const ro=!!(SESS&&mv446('pay')<2); $('payinfo').disabled=false; $('payinfo').readOnly=ro; $('paySaveBtn').classList.toggle('hidden',ro); if(!inputFocused()) $('payinfo').value=d['ข้อมูลโอน']||'';   /* 🏦 รอบ 459: สิทธิ์ ดู = อ่านอย่างเดียว · กลับมาใช้ได้เมื่อเปลี่ยนร้าน */
+    const h=(d['แก้ล่าสุด']||[])[0]; $('paysrc').textContent='ที่มา: '+(d['แหล่งที่มา']||'-')+(h?' · แก้ล่าสุด '+h['เวลา']:''); }catch(e){ if(e.message==='k438'){ $('payinfo').value=''; $('payinfo').disabled=true; $('paySaveBtn').classList.add('hidden'); $('paysrc').textContent=SESS?'🔒 บัญชีของคุณไม่มีสิทธิ์เลขบัญชีของร้านนี้ (เจ้าของเปิดให้ได้ที่ 👥 จัดการพนักงาน)':'🔒 บัญชีรับโอน/โปรคิดยอด: เฉพาะเจ้าของหรือเจ้านาย — รหัสพนักงานดู/แก้ไม่ได้'; return; } $('paysrc').textContent='อ่านไม่ได้'; }
 }
 async function savePay(){
   const v=$('payinfo').value.trim();
