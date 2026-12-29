@@ -534,6 +534,7 @@ details.tech pre{background:#0f1115;border:1px solid var(--line);border-radius:8
     <div class="tab hidden" id="tab7" onclick="go(7)">📈 ออดิต CS</div>
     <div class="tab hidden" id="tab8" onclick="go(8)">👥 พนักงาน</div>
     <div class="tab hidden" id="tab9" onclick="go(9)">🕓 ประวัติ</div>
+    <div class="tab hidden" id="tab10" onclick="location.href='pft.html'">💰 กำไรตัวแทน</div>
   </div>
 
   <!-- ═══ แท็บ 1: งาน ═══ -->
@@ -758,6 +759,7 @@ details.tech pre{background:#0f1115;border:1px solid var(--line);border-radius:8
   <button class="navbtn hidden" id="n7" onclick="go(7)"><i>📈</i>ออดิต</button>
   <button class="navbtn hidden" id="n8" onclick="go(8)"><i>👥</i>พนักงาน</button>
   <button class="navbtn hidden" id="n9" onclick="go(9)"><i>🕓</i>ประวัติ</button>
+  <button class="navbtn hidden" id="n10" onclick="location.href='pft.html'"><i>💰</i>กำไร</button>
 </div>
 <div id="toast"></div>
 
@@ -806,14 +808,15 @@ const MENU446=[['work','📥 งาน + หลังการขาย','ดู
  ['alog','🕓 ประวัติการใช้งาน','ดูอย่างเดียว · หัวหน้าเห็นเฉพาะร้าน/ลูกทีมของตัวเอง',[0,1]],
  ['staff','👥 จัดการพนักงาน','หัวหน้า = สร้าง/แก้ได้เฉพาะพนักงานแอดมิน ไม่เกินสิทธิ์ตัวเอง',[0,2]],
  ['fee','🛵 เว็บเช็คค่าส่ง','ใช้ได้ = เข้าเว็บเช็คค่าส่งด้วยบัญชีนี้ · ชื่อในใบราคามาจากบัญชี แก้เองไม่ได้',[0,2]],   /* 🛵 รอบ 460 (ก่อนแถว 🏦 ให้แถวเลขบัญชีอยู่ท้ายเหมือนเดิม) */
+ ['pft','💰 กำไรร้านตัวแทน','ดู = ดูกำไรของร้านในสิทธิ์ + กดดึงข้อมูลใหม่ · แก้ = ผูกแอดมินกับร้านได้ · ให้สิทธิ์ได้เฉพาะเจ้าของระบบ',[0,1,2]],   /* 💰 รอบ 475 */
  ['pay','🏦 เลขบัญชีรับเงิน','ให้สิทธิ์ได้เฉพาะเจ้าของระบบ · ใช้ได้เฉพาะร้านที่บัญชีนี้ดูแล · ทุกการแก้ลงประวัติ',[0,1,2]]];
 const POS446={owner:'เจ้าของระบบ',boss:'เจ้านาย',lead:'หัวหน้าแอดมิน',staff:'พนักงานแอดมิน'};
 const LV446=['ไม่ได้','ดู','แก้'];
 /* ค่าเริ่มต้นตามตำแหน่ง = สิทธิ์ของรหัสกลุ่มเดิม (รอบ 438): ทีม = งาน/แชท/เปิดปิดบอท/ประกาศ/ดูโปร · เจ้านาย = + บัญชีรับเงิน + สรุป */
-const MDEF446={owner:{work:2,chat:2,bot:2,notice:2,promo:2,stats:1,ship:2,alog:1,staff:2,pay:2,fee:2},
- boss:{work:2,chat:2,bot:2,notice:2,promo:2,stats:1,ship:0,alog:1,staff:0,pay:2,fee:2},
- lead:{work:2,chat:2,bot:2,notice:2,promo:1,stats:0,ship:0,alog:1,staff:2,pay:0,fee:2},
- staff:{work:2,chat:2,bot:2,notice:2,promo:1,stats:0,ship:0,alog:0,staff:0,pay:0,fee:2}};
+const MDEF446={owner:{work:2,chat:2,bot:2,notice:2,promo:2,stats:1,ship:2,alog:1,staff:2,pay:2,fee:2,pft:2},
+ boss:{work:2,chat:2,bot:2,notice:2,promo:2,stats:1,ship:0,alog:1,staff:0,pay:2,fee:2,pft:0},
+ lead:{work:2,chat:2,bot:2,notice:2,promo:1,stats:0,ship:0,alog:1,staff:2,pay:0,fee:2,pft:0},
+ staff:{work:2,chat:2,bot:2,notice:2,promo:1,stats:0,ship:0,alog:0,staff:0,pay:0,fee:2,pft:0}};
 const KIND446={login:['🔓 เข้าสู่ระบบ','in'],logout:['🚪 ออกจากระบบ',''],fail:['⚠️ ใส่รหัสผิด','bad'],locked:['⛔ ล็อกชั่วคราว','bad'],passwd:['🔑 เปลี่ยนรหัสผ่าน','st'],
  accept:['👨‍💼 รับเคส',''],done:['✅ เก็บเคส',''],orderdone:['🧾 ลง XSelly แล้ว',''],orderdel:['🗑 ลบใบรอลง (ไม่ส่งข้อความ)',''],reply:['💬 ตอบลูกค้า (จากหลังบ้าน)',''],expfee:['🛵 ส่งค่าส่งด่วน',''],
  mute:['⏸ พักเอวา (รายห้อง)','bot'],unmute:['▶️ ให้เอวาตอบต่อ (รายห้อง)','bot'],bot_off:['⏹ ปิดเอวาทั้งร้าน','bot'],bot_on:['⏯ เปิดเอวาทั้งร้าน','bot'],unmute_all:['▶️ เอวาตอบทุกห้อง','bot'],
@@ -894,8 +897,8 @@ function meRender446(){ const el=$('meline'); if(!el) return; const box=el.paren
 async function acctTabs446(){ meRender446();
   const t=(i,on)=>{ ['tab','n'].forEach(p=>{ const e=$(p+i); if(e) e.classList.toggle('hidden',!on); }); };
   if(SESS&&ME){ t(2,mv446('chat')>0); t(3,['bot','notice','promo','pay'].some(k=>mv446(k)>0)); t(7,false);
-    t(8,ME.pos==='owner'||(ME.pos==='lead'&&mv446('staff')>0)); t(9,ME.pos==='owner'||mv446('alog')>0); return; }
-  LEG446=0; t(8,false); t(9,false); if(!KEY) return;
+    t(8,ME.pos==='owner'||(ME.pos==='lead'&&mv446('staff')>0)); t(9,ME.pos==='owner'||mv446('alog')>0); t(10,ME.pos==='owner'||mv446('pft')>0); return; }
+  LEG446=0; t(8,false); t(9,false); t(10,false); if(!KEY) return;
   const r=await acct446('staff',null,'probe=1'); if(r.ok&&r.d.ok){ LEG446=1; t(8,true); t(9,true); }   /* รหัสเจ้าของเดิม = จัดการบัญชีได้ (สร้างบัญชีเจ้าของคนแรก) */
 }
 /* ═══ 👥 จัดการพนักงาน ═══ */
@@ -951,7 +954,7 @@ async function legacyLoad448(){ const box=$('lg448'); if(!box) return; const own
    +(!d.toff&&!(A.boss>0)&&(d.codes||[]).some(x=>x.c==='#boss')?'<div class="warn">⚠️ ยังไม่มีบัญชีตำแหน่งเจ้านาย — ปิดแล้วเจ้านายจะเข้าได้เฉพาะเมื่อมีบัญชีของตัวเอง</div>':''); }
 async function teamOff448(off){ const msg=off?'ปิดรหัสทีม (TEAM) และรหัสเจ้านายแบบใช้ร่วม?\n• ใครที่ยังใช้รหัสร่วมจะเข้าไม่ได้ทันที (ทุกเครื่องภายใน ~30 วินาที)\n• กุญแจเจ้าของยังใช้ได้เหมือนเดิม\n• เปิดกลับได้ที่ปุ่มเดียวกันนี้':'เปิดให้ใช้รหัสร่วมได้อีกครั้ง?';
   if(!confirm(msg)) return; const r=await acct446('legacy',{off:off?1:0}); if(r.ok&&r.d.ok){ toast(off?'ปิดรหัสร่วมแล้ว':'เปิดรหัสร่วมกลับแล้ว'); legacyLoad448(); } else toast(err446(r),1); }
-function myMax446(k){ const me=ST446&&ST446.me; if(!me||me.pos==='owner') return 2; if(k==='pay'||k==='staff') return 0; return (me.menus&&me.menus[k])|0; }
+function myMax446(k){ const me=ST446&&ST446.me; if(!me||me.pos==='owner') return 2; if(k==='pay'||k==='staff'||k==='pft') return 0; return (me.menus&&me.menus[k])|0; }
 function myShops446(){ const me=ST446&&ST446.me; if(!me||me.pos==='owner'||me.shops==='*') return (ST446.shops||[]).map(s=>s.id); return Array.isArray(me.shops)?me.shops:[]; }
 function staffEdit446(u){ const x=u?(ST446.list||[]).find(y=>y.u===u):null, me=ST446.me, lead=me.pos==='lead';
   ED446=x?{u:x.u,isNew:0,emp:x.emp||'',first:x.first||'',nick:x.nick||'',pos:x.pos,shops:x.shops==='*'?'*':(x.shops||[]).slice(),menus:Object.assign({},x.menus||{})}
@@ -982,8 +985,8 @@ function edShop446(id,on){ if(ED446.shops==='*') ED446.shops=[]; const i=ED446.s
 function edMenus446(){ const p=ED446.pos, lead=ST446.me.pos==='lead';
   $('edmnote446').textContent=p==='owner'?'เจ้าของระบบมีสิทธิ์ทุกหัวข้อ (ล็อกไว้)':(lead?'ให้ได้ไม่เกินสิทธิ์ของคุณ · ช่องที่จางคือเกินสิทธิ์ของคุณ':'กดเลือก ไม่ได้ / ดู / แก้ ทีละหัวข้อ');
   $('edmenus446').innerHTML=MENU446.map(m=>{ const k=m[0], v=ED446.menus[k]|0;
-    const lock=p==='owner'||(k==='pay'&&lead)||(k==='staff'&&p!=='lead');   /* 🏦 รอบ 459: เลขบัญชี = เจ้าของเลือก ไม่ได้/ดู/แก้ ได้ทุกตำแหน่ง · หัวหน้าเห็น 🔒 */
-    const why=p==='owner'?'':k==='pay'&&lead?'🔒 เฉพาะเจ้าของระบบให้สิทธิ์นี้ได้':k==='staff'&&p!=='lead'?'🔒 ตามตำแหน่ง':'';
+    const lock=p==='owner'||((k==='pay'||k==='pft')&&lead)||(k==='staff'&&p!=='lead');   /* 🏦 รอบ 459: เลขบัญชี = เจ้าของเลือก ไม่ได้/ดู/แก้ ได้ทุกตำแหน่ง · หัวหน้าเห็น 🔒 */
+    const why=p==='owner'?'':(k==='pay'||k==='pft')&&lead?'🔒 เฉพาะเจ้าของระบบให้สิทธิ์นี้ได้':k==='staff'&&p!=='lead'?'🔒 ตามตำแหน่ง':'';
     const seg=lock?'<span class="lock446">'+(p==='owner'?'✓ แก้':why)+'</span>':'<span class="seg446">'+m[3].map(l=>'<button class="'+(v===l?'on ':'')+(l===2?'e':l===0?'n':'')+'"'+(l>myMax446(k)?' disabled':'')+' onclick="ED446.menus[\''+k+'\']='+l+';edMenus446()">'+(k==='fee'&&l===2?'ใช้ได้':LV446[l])+'</button>').join('')+'</span>';
     return '<tr><td>'+esc(m[1])+(m[2]?'<small>'+esc(m[2])+'</small>':'')+'</td><td>'+seg+'</td></tr>'; }).join(''); }
 function gen446(){ const A='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789'; const b=new Uint32Array(10); crypto.getRandomValues(b); let s=''; for(let i=0;i<10;i++) s+=A[b[i]%A.length]; return /\d/.test(s)&&/[A-Za-z]/.test(s)?s:gen446(); }
