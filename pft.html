@@ -270,11 +270,11 @@ const thd=s=>{const [y,m,d]=s.split('-');return (+d)+' '+MON[+m]+' '+(+y+543);};
 const wdOf=s=>new Date(s+'T12:00:00+07:00').getUTCDay();
 const tim=ms=>{const t=new Date(ms+7*3600e3);return t.getUTCDate()+' '+MON[t.getUTCMonth()+1]+' '+String(t.getUTCHours()).padStart(2,'0')+':'+String(t.getUTCMinutes()).padStart(2,'0')+' น.';};
 const S={tab:'day',shop:'',day:TD(Date.now()-864e5),mon:TD(Date.now()).slice(0,7),how:false,howM:false,q:'',open:{},man:{},manM:{},pf:'all',me:null,D:{},M:{},busy:0};
-let SESS='';try{SESS=localStorage.getItem('g2sess')||'';}catch(e){}
+let SESS='',KEY='';try{SESS=localStorage.getItem('g2sess')||'';KEY=SESS?'':(localStorage.getItem('g2key')||'');}catch(e){}   /* 💰 รอบ 476: ไม่มีบัญชีรายคน → รหัสเจ้าของเดิมจากหลังบ้าน (g2key) */
 function toast(m){document.querySelectorAll('.toast').forEach(x=>x.remove());const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),3200);}
-async function api(q,body){const o={method:body?'POST':'GET',headers:{'X-G2-Session':SESS}};if(body){o.headers['Content-Type']='application/json';o.body=JSON.stringify(body);}
+async function api(q,body){const o={method:body?'POST':'GET',headers:SESS?{'X-G2-Session':SESS}:{}};if(!SESS)q=(q?q+'&':'')+'key='+encodeURIComponent(KEY);if(body){o.headers['Content-Type']='application/json';o.body=JSON.stringify(body);}
   const r=await fetch(W+'/ctl/pft'+(q?'?'+q:''),o);let d={};try{d=await r.json();}catch(e){}
-  if(r.status===401){gate('เซสชันหมดอายุหรือออกจากระบบแล้ว — เข้าสู่ระบบใหม่ที่หลังบ้าน');throw new Error('401');}
+  if(r.status===401){gate(SESS?'เซสชันหมดอายุหรือออกจากระบบแล้ว — เข้าสู่ระบบใหม่ที่หลังบ้าน':'รหัสนี้เปิดหน้ากำไรไม่ได้ (รหัสร่วมของทีม) — เข้าด้วยรหัสเจ้าของ หรือบัญชีที่เจ้าของเปิดสิทธิ์ 💰 ให้');throw new Error('401');}
   if(r.status===403&&!body){gate('บัญชีนี้ยังไม่มีสิทธิ์ "💰 กำไรร้านตัวแทน" — ขอเจ้าของเปิดสิทธิ์ให้ในหน้าจัดการพนักงาน');throw new Error('403');}
   return {st:r.status,d};}
 function gate(msg){$('app').classList.add('hidden');$('gate').classList.remove('hidden');if(msg)$('gatemsg').textContent=msg;}
@@ -282,7 +282,7 @@ const LV=()=>S.me?S.me.lv:0,WIDE=()=>S.me&&S.me.wide;
 function shopIds(){const me=S.me;const a=me.shops.map(s=>s.id);if(me.wide)for(const m of me.map)if(m.shop!=='-'&&a.indexOf(m.shop)<0)a.push(m.shop);return a;}
 const shopName=id=>{const s=S.me.shops.find(x=>x.id===id);return id.toUpperCase()+(s&&s.name&&s.name.toUpperCase()!==id.toUpperCase()?' · '+s.name:'');};
 const TABS=()=>[['day','📅','รายวัน',1],['mon','🗓','รายเดือน',1],['all','🏪','ทุกร้าน',WIDE()],['pend','⏳','รอตรวจ',1],['set','⚙️','ตั้งค่า',1]].filter(t=>t[3]);
-async function boot(){if(!SESS){gate();return;}
+async function boot(){if(!SESS&&!KEY){gate();return;}
   let r;try{r=await api('op=me');}catch(e){return;} if(!r.d.ok){gate('เปิดหน้าไม่ได้ ('+(r.d.error||r.st)+')');return;}
   S.me=r.d;const ids=shopIds();S.shop=S.shop&&ids.indexOf(S.shop)>=0?S.shop:(ids[0]||'');$('gate').classList.add('hidden');$('app').classList.remove('hidden');await load();}
 async function load(){try{const [a,b]=await Promise.all([api('op=day&day='+S.day),api('op=mon&m='+S.mon)]);S.D=a.d;S.M=b.d;}catch(e){return;} render();}

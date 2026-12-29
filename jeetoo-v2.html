@@ -899,7 +899,7 @@ async function acctTabs446(){ meRender446();
   if(SESS&&ME){ t(2,mv446('chat')>0); t(3,['bot','notice','promo','pay'].some(k=>mv446(k)>0)); t(7,false);
     t(8,ME.pos==='owner'||(ME.pos==='lead'&&mv446('staff')>0)); t(9,ME.pos==='owner'||mv446('alog')>0); t(10,ME.pos==='owner'||mv446('pft')>0); return; }
   LEG446=0; t(8,false); t(9,false); t(10,false); if(!KEY) return;
-  const r=await acct446('staff',null,'probe=1'); if(r.ok&&r.d.ok){ LEG446=1; t(8,true); t(9,true); }   /* รหัสเจ้าของเดิม = จัดการบัญชีได้ (สร้างบัญชีเจ้าของคนแรก) */
+  const r=await acct446('staff',null,'probe=1'); if(r.ok&&r.d.ok){ LEG446=1; t(8,true); t(9,true); t(10,true); }   /* รหัสเจ้าของเดิม = จัดการบัญชีได้ (สร้างบัญชีเจ้าของคนแรก) · 💰 รอบ 476: + หน้ากำไร (เอวารับกุญแจเจ้าของ) */
 }
 /* ═══ 👥 จัดการพนักงาน ═══ */
 function shopsTxt446(s){ if(s==='*') return '<span class="chip446 w">ทุกร้าน</span>'; const a=Array.isArray(s)?s:[]; if(!a.length) return '<span class="chip446 b">ยังไม่มีร้าน</span>'; return a.slice(0,8).map(x=>'<span class="chip446">'+esc((typeof shopLabel==='function')?shopLabel(x):x)+'</span>').join('')+(a.length>8?'<span class="chip446">+'+(a.length-8)+'</span>':''); }
